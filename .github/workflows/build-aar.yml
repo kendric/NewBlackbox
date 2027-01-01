@@ -15,9 +15,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Accept Android SDK licenses
+      - name: Accept SDK licenses & install NDK
         run: |
-          yes | sdkmanager --licenses || true
+          SDKM=$(ls -1 /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+          echo "Using sdkmanager: $SDKM"
+          yes 2>/dev/null | "$SDKM" --sdk_root=/usr/local/lib/android/sdk --licenses || true
+          "$SDKM" --sdk_root=/usr/local/lib/android/sdk "ndk;29.0.13846066"
 
       - name: Build Bcore AAR
         run: |
