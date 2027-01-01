@@ -18,17 +18,22 @@ jobs:
       - name: Accept SDK licenses & install NDK
         run: |
           SDKM=$(ls -1 /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
-          echo "Using sdkmanager: $SDKM"
           yes 2>/dev/null | "$SDKM" --sdk_root=/usr/local/lib/android/sdk --licenses || true
           "$SDKM" --sdk_root=/usr/local/lib/android/sdk "ndk;29.0.13846066"
 
-      - name: Build Bcore AAR
+      - name: Build Bcore & black-reflection
         run: |
           chmod +x gradlew
-          ./gradlew :Bcore:assembleRelease --no-daemon
+          ./gradlew :Bcore:assembleRelease :black-reflection:assemble --no-daemon
 
-      - name: Upload Bcore AAR
+      - name: Upload AARs and libs
         uses: actions/upload-artifact@v4
         with:
           name: Bcore-release-aar
-          path: Bcore/build/outputs/aar/*.aar
+          if-no-files-found: warn
+          path: |
+            Bcore/build/outputs/aar/*.aar
+            black-reflection/build/outputs/aar/*.aar
+            black-reflection/build/libs/*.jar
+            Bcore/libs/*.jar
+            Bcore/libs/*.aar
